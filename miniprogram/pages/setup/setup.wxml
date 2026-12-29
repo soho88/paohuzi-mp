@@ -1,0 +1,120 @@
+<view class="page setup">
+  <view class="setup-body">
+    <view class="setup-left">
+      <view class="card-panel head-panel">
+        <view class="head-mode-icon {{mode === 'mahjong' ? '' : 'red'}} {{mode === 'fifteen' ? 'double' : ''}}">{{mode === 'mahjong' ? '麻' : (mode === 'fifteen' ? '十五' : (mode === 'ten' ? '十' : '六'))}}</view>
+        <view class="grow">
+          <view class="title">{{info.name}}</view>
+          <view class="sub">{{info.desc}}</view>
+        </view>
+        <view class="score-box">
+          <text class="score-num">{{score}}</text>
+          <text class="score-label">累计积分</text>
+        </view>
+      </view>
+      <view class="tip">
+        <view>创建房间后，把房间号或邀请链接发给家人，大家进同一个房间就能一起打。</view>
+        <view>开局后不足的人数会自动由电脑牌友补位；中途有人退出也会由电脑接管。</view>
+      </view>
+      <view class="mode-feature">
+        <view class="feature-item">
+          <text class="feature-num">{{info.seats || '3–5'}}</text>
+          <text class="feature-label">人数 / 电脑补位</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-num">{{mode === 'mahjong' ? '胡' : (info.minimum || '—')}}</text>
+          <text class="feature-label">{{mode === 'mahjong' ? '简化麻雀玩法' : '起胡线'}}</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-num">4</text>
+          <text class="feature-label">房间号位数</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card-panel options">
+      <view class="section-label">本局规则</view>
+      <block wx:if="{{mode !== 'mahjong'}}">
+        <view class="menu-row rule-card {{settings.oneFiveTen ? 'open' : ''}}" data-field="oneFiveTen" bindtap="toggleSetting">
+          <view class="rule-icon">
+            <text class="rule-tile red">一</text>
+            <text class="rule-tile">五</text>
+            <text class="rule-tile red">十</text>
+          </view>
+          <view class="grow">
+            <view class="rule-head">
+              <view class="option-title">一五十</view>
+              <text class="rule-badge {{settings.oneFiveTen ? 'on' : 'off'}}">{{settings.oneFiveTen ? '已开启' : '默认关闭'}}</text>
+            </view>
+            <view class="sub">小字一五十计 3 胡息，大字壹伍拾计 6 胡息；需要时手动点开</view>
+          </view>
+          <view class="switch {{settings.oneFiveTen ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view class="menu-row rule-card {{settings.discardHu ? 'open' : ''}}" data-field="discardHu" bindtap="toggleSetting">
+          <view class="rule-icon"><text class="rule-glyph">胡</text></view>
+          <view class="grow">
+            <view class="rule-head">
+              <view class="option-title">放炮胡</view>
+              <text class="rule-badge {{settings.discardHu ? 'on' : 'off'}}">{{settings.discardHu ? '默认开启' : '已关闭'}}</text>
+            </view>
+            <view class="sub">开启后可胡别人打出的牌；关闭只胡墩上摸出和亮张</view>
+          </view>
+          <view class="switch {{settings.discardHu ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view class="menu-row rule-card {{settings.openMelds ? 'open' : ''}}" data-field="openMelds" bindtap="toggleSetting">
+          <view class="rule-icon"><text class="rule-glyph">{{settings.openMelds ? '明' : '暗'}}</text></view>
+          <view class="grow">
+            <view class="rule-head">
+              <view class="option-title">{{settings.openMelds ? '明提明偎' : '暗提暗偎'}}</view>
+              <text class="rule-badge {{settings.openMelds ? 'on' : 'off'}}">{{settings.openMelds ? '默认开启' : '已关闭'}}</text>
+            </view>
+            <view class="sub">明提、明偎各亮一张；暗时盖住整组，臭偎仍亮一张</view>
+          </view>
+          <view class="switch {{settings.openMelds ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view wx:if="{{mode === 'six'}}" class="menu-row rule-card {{settings.sixNames ? 'open' : ''}}" data-field="sixNames" bindtap="toggleSetting">
+          <view class="rule-icon"><text class="rule-glyph">名</text></view>
+          <view class="grow">
+            <view class="rule-head">
+              <view class="option-title">名堂</view>
+              <text class="rule-badge {{settings.sixNames ? 'on' : 'off'}}">{{settings.sixNames ? '默认开启' : '已关闭'}}</text>
+            </view>
+            <view class="sub">黑胡×5、点胡×3、小红（8–9 红）×3、大红（10 红起）×5、天胡/地胡×5、自摸×2；关闭后只按囤数计分</view>
+          </view>
+          <view class="switch {{settings.sixNames ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view class="rules-note">金色开关表示已开启。标有「默认关闭」的规则，需要点一下开关才会生效。</view>
+      </block>
+      <block wx:else>
+        <view class="rule-head mahjong-head">
+          <view class="option-title">桌上人数</view>
+          <text class="rule-badge on">默认 3 人</text>
+        </view>
+        <view class="sub">座位不够时由电脑牌友补位，也可以选择 4 人或 5 人同桌</view>
+        <view class="seat-picker">
+          <button wx:for="{{seatOptions}}" wx:key="*this" class="seat-btn {{settings.mahjongSeats === item ? 'active' : ''}}" data-seats="{{item}}" bindtap="pickSeats">
+            <text class="seat-btn-num">{{item}}</text>
+            <text class="seat-btn-label">人</text>
+          </button>
+        </view>
+        <view class="rules-note">麻雀牌采用简化玩法：3 组顺子 + 1 对将即可胡牌。</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="btn primary big" bindtap="tapCreate" disabled="{{creating}}">{{connecting ? '连接服务器中…' : creating ? '创建中…' : '创建房间'}}</button>
+    <button class="btn" bindtap="tapTutorial">查看玩法教程</button>
+  </view>
+
+  <app-dialog
+    visible="{{dialog.visible}}"
+    title="{{dialog.title}}"
+    content="{{dialog.content}}"
+    confirm-text="{{dialog.confirmText}}"
+    cancel-text="{{dialog.cancelText}}"
+    show-cancel="{{dialog.showCancel}}"
+    danger="{{dialog.danger}}"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel" />
+</view>

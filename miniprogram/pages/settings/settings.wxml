@@ -1,0 +1,32 @@
+<view class="page settings">
+  <view class="settings-grid">
+    <view class="card-panel">
+      <view class="option-title">游戏音效</view>
+      <view class="menu-row" bindtap="toggleSound">
+        <view class="sub grow">摸牌出牌、吃碰胡的衡阳方言报牌和按钮音效</view>
+        <view class="switch {{soundOn ? 'on' : ''}}"><view class="switch-knob"></view></view>
+      </view>
+      <view class="volume-row">
+        <text class="sub">音效音量</text>
+        <slider class="volume-slider" min="0" max="100" step="5" value="{{soundVolume}}" activeColor="#e8c88c" backgroundColor="#2a6656" block-size="16" bindchange="onVolumeChange"></slider>
+        <text class="sub volume-value">{{soundVolume}}%</text>
+      </view>
+      <button class="btn small" bindtap="tapTest">试听音效</button>
+    </view>
+
+    <view class="card-panel">
+      <view class="option-title">背景音乐</view>
+      <view class="menu-row" bindtap="toggleMusic">
+        <view class="sub grow">4 首背景音乐随机轮播，由服务器提供</view>
+        <view class="switch {{musicOn ? 'on' : ''}}"><view class="switch-knob"></view></view>
+      </view>
+      <view class="volume-row">
+        <text class="sub">音乐音量</text>
+        <slider class="volume-slider" min="0" max="100" step="5" value="{{musicVolume}}" activeColor="#e8c88c" backgroundColor="#2a6656" block-size="16" bindchange="onMusicVolumeChange"></slider>
+        <text class="sub volume-value">{{musicVolume}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip">设置会保存到本机，下次打开仍然有效。背景音乐需要服务器已启动并配置好域名；如果播放失败会自动重试。</view>
+</view>

@@ -1,0 +1,54 @@
+<view class="page history-page">
+  <view class="his-top">
+    <view class="his-filters">
+      <button wx:for="{{filters}}" wx:key="key" class="his-chip {{filter === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="pickFilter">{{item.label}}</button>
+    </view>
+    <view class="his-right">
+      <text class="his-count">共 {{total}} 局</text>
+      <button wx:if="{{total > 0}}" class="btn small danger" bindtap="tapClear">清空</button>
+    </view>
+  </view>
+
+  <scroll-view wx:if="{{records.length > 0}}" scroll-y class="his-list">
+    <view class="his-card" wx:for="{{records}}" wx:key="id">
+      <view class="his-main">
+        <view class="his-head-line">
+          <text class="his-mode">{{item.modeName}}</text>
+          <text class="his-time">{{item.timeText}}</text>
+          <text wx:if="{{item.code}}" class="his-code">房间 {{item.code}}</text>
+          <text class="his-result">{{item.winnerText}}</text>
+        </view>
+        <view class="his-players">
+          <view class="his-player {{p.isMe ? 'me' : ''}}" wx:for="{{item.players}}" wx:for-item="p" wx:key="index">
+            <text class="his-pname">{{p.name}}{{p.isMe ? '（我）' : ''}}</text>
+            <text class="his-pdelta {{p.delta > 0 ? 'plus' : (p.delta < 0 ? 'minus' : 'zero')}}">{{p.delta > 0 ? '+' : ''}}{{p.delta}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="his-mine {{item.myDelta > 0 ? 'plus' : (item.myDelta < 0 ? 'minus' : 'zero')}}">
+        <text class="his-mine-num">{{item.myDelta > 0 ? '+' : ''}}{{item.myDelta}}</text>
+        <text class="his-mine-label">{{item.myDelta > 0 ? '赢' : (item.myDelta < 0 ? '输' : '平')}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{total === 0}}" class="his-empty">
+    <text class="his-empty-title">还没有战绩记录</text>
+    <text class="his-empty-sub">每局打完、弹出结算时自动记录在本机（最多保留最近 60 局）</text>
+    <text class="his-empty-sub">如果刚更新过版本，更新前打完的旧局不会补记，再打一局试试</text>
+  </view>
+  <view wx:elif="{{records.length === 0}}" class="his-empty">
+    <text class="his-empty-sub">这个玩法还没有对局记录</text>
+  </view>
+
+  <app-dialog
+    visible="{{dialog.visible}}"
+    title="{{dialog.title}}"
+    content="{{dialog.content}}"
+    confirm-text="{{dialog.confirmText}}"
+    cancel-text="{{dialog.cancelText}}"
+    show-cancel="{{dialog.showCancel}}"
+    danger="{{dialog.danger}}"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel" />
+</view>

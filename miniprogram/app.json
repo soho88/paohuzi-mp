@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/history/history",
+    "pages/setup/setup",
+    "pages/lobby/lobby",
+    "pages/table/table",
+    "pages/profile/profile",
+    "pages/tutorial/tutorial",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#113f32",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "衡阳跑胡子",
+    "backgroundColor": "#0b2f25",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

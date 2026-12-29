@@ -1,0 +1,178 @@
+<view class="home-page">
+  <!-- 场景层：背景和人物按整个屏幕铺满，不随 UI 安全区缩放 -->
+  <view wx:if="{{ready}}" class="scene-cover" style="left: {{bgX}}px; top: {{bgY}}px; transform: translate(-50%, -50%) scale({{bgScale}});">
+    <image class="scene-bg" src="/assets/home/bg.jpg" mode="scaleToFill"></image>
+    <image class="scene-hero" src="/assets/home/hero.png" mode="aspectFit"></image>
+  </view>
+  <view wx:if="{{ready}}" class="stage" style="left: {{stageX}}px; top: {{stageY}}px; transform: translate(-50%, -50%) scale({{stageScale}});">
+
+    <!-- 左上角：头像 / 昵称 / ID -->
+    <view class="profile" bindtap="tapProfile">
+      <image class="profile-bg" src="/assets/home/head-bg.png" mode="scaleToFill"></image>
+      <view class="profile-avatar">
+        <image wx:if="{{profile.avatar}}" class="profile-avatar-img" src="{{profile.avatar}}" mode="aspectFill"></image>
+        <text wx:else class="profile-avatar-char">{{profile.char}}</text>
+      </view>
+      <image class="profile-frame" src="/assets/home/avatar-frame.png" mode="scaleToFill"></image>
+      <view class="profile-info">
+        <text class="profile-name">{{profile.nickname}}</text>
+        <text class="profile-id">ID: {{uidShort}}</text>
+      </view>
+    </view>
+
+    <!-- 右上角：累计积分 / 场景 / 设置 -->
+    <view class="top-right" style="top: {{hudTop}}px;">
+      <view class="score-pill">
+        <text class="pill-label">累计积分</text>
+        <text class="pill-num">{{totalScore}}</text>
+      </view>
+      <view class="scene-pill">
+        <image class="scene-pill-bg" src="/assets/home/scene-pill.png" mode="scaleToFill"></image>
+        <text class="scene-pill-text">衡阳·南岳衡山</text>
+      </view>
+      <view class="hud-btn" bindtap="tapSettings" hover-class="hud-btn-hover">
+        <image src="/assets/home/btn-settings.png" mode="scaleToFill"></image>
+      </view>
+    </view>
+
+    <!-- 公告条 -->
+    <view class="marquee">
+      <image class="marquee-bg" src="/assets/home/marquee-bg.png" mode="scaleToFill"></image>
+      <view class="marquee-window">
+        <view class="marquee-track">
+          <text class="marquee-text">文明娱乐 · 严禁赌博 · 家人联机房间号 4 位数字，创建房间后分享给家人即可加入，过年家庭局开心就好！</text>
+          <text class="marquee-text">文明娱乐 · 严禁赌博 · 家人联机房间号 4 位数字，创建房间后分享给家人即可加入，过年家庭局开心就好！</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 继续上次牌局 -->
+    <view wx:if="{{roomRef}}" class="continue-card" bindtap="tapContinue" hover-class="continue-hover">
+      <view class="continue-main">
+        <text class="continue-title">{{roomRefInfo.rejoining ? '重新加入牌局' : '继续上次牌局'}}</text>
+        <text class="continue-sub">{{roomRefInfo.modeName}} · 房间 {{roomRefInfo.code}}</text>
+      </view>
+      <text class="continue-go">{{roomRefInfo.rejoining ? '重新加入' : '进入'}}</text>
+    </view>
+
+    <!-- 两个大卡：亲友房 / 选玩法 -->
+    <view class="big-card card-family" bindtap="tapFamily" hover-class="big-card-hover">
+      <image class="big-card-art" src="/assets/home/card-family.png" mode="scaleToFill"></image>
+      <view class="big-card-tag tag-family">亲友房</view>
+    </view>
+    <view class="big-card card-modes" bindtap="tapModes" hover-class="big-card-hover">
+      <image class="big-card-art" src="/assets/home/card-modes.png" mode="scaleToFill"></image>
+      <view class="big-card-tag tag-modes">选玩法</view>
+    </view>
+  </view>
+
+  <!-- 底部功能栏：单独一层，按屏幕宽度铺满并贴底，不受安全区舞台限制 -->
+  <view wx:if="{{ready}}" class="bottom-bar" style="transform: scale({{barScale}});">
+    <image class="bottom-bg" src="/assets/home/bottom-bg.png" mode="scaleToFill"></image>
+    <view class="bar-item bar-rules" bindtap="tapTutorial" hover-class="bar-hover">
+      <image src="/assets/home/btn-rules.png" mode="scaleToFill"></image>
+    </view>
+    <image class="bar-line line-1" src="/assets/home/line.png" mode="scaleToFill"></image>
+    <view class="bar-item bar-history" bindtap="tapHistory" hover-class="bar-hover">
+      <image src="/assets/home/btn-history.png" mode="scaleToFill"></image>
+    </view>
+    <image class="bar-line line-2" src="/assets/home/line.png" mode="scaleToFill"></image>
+    <button class="bar-item bar-share" open-type="share" hover-class="bar-hover">
+      <image src="/assets/home/btn-share.png" mode="scaleToFill"></image>
+    </button>
+    <image class="bar-line line-3" src="/assets/home/line.png" mode="scaleToFill"></image>
+    <text class="bar-tip" style="width: {{barTipWidth}}px;">创建房间后把 4 位房间号告诉家人</text>
+    <view class="bar-btn btn-create-room" style="left: {{barCreateLeft}}px;" bindtap="tapBottomCreate" hover-class="bar-btn-hover">
+      <image src="/assets/home/btn-create.png" mode="scaleToFill"></image>
+    </view>
+    <view class="bar-btn btn-join-room" style="left: {{barJoinLeft}}px;" bindtap="tapBottomJoin" hover-class="bar-btn-hover">
+      <image src="/assets/home/btn-join.png" mode="scaleToFill"></image>
+    </view>
+  </view>
+
+  <view wx:if="{{!serverReady}}" class="server-warn">还没配置服务器地址：请打开 miniprogram/config.js 修改 serverUrl</view>
+
+  <!-- 亲友房：输入房间号加入 -->
+  <view wx:if="{{modal === 'join'}}" class="modal-mask" bindtap="closeModal">
+    <view class="modal home-modal join-modal" catchtap="noop">
+      <view class="modal-title">亲友房</view>
+      <view class="home-modal-sub">输入家人分享的 4 位房间号</view>
+      <view class="join-code-wrap">
+        <view class="join-digits focus">
+          <view class="join-digit {{item ? 'filled' : ''}} {{joinCaret === index ? 'caret' : ''}}" wx:for="{{joinDigits}}" wx:key="index">
+            <text class="join-digit-num">{{item}}</text>
+            <view wx:if="{{joinCaret === index}}" class="join-digit-caret"></view>
+          </view>
+        </view>
+        <button class="join-paste" bindtap="tapPasteCode">粘贴</button>
+      </view>
+      <view class="numpad">
+        <view class="numpad-row">
+          <view class="numpad-key" hover-class="numpad-key-hover" wx:for="{{numpadTop}}" wx:key="*this" data-key="{{item}}" bindtap="tapNumKey">{{item}}</view>
+          <view class="numpad-key func" hover-class="numpad-key-hover" bindtap="tapNumDelete">删除</view>
+        </view>
+        <view class="numpad-row">
+          <view class="numpad-key" hover-class="numpad-key-hover" wx:for="{{numpadBottom}}" wx:key="*this" data-key="{{item}}" bindtap="tapNumKey">{{item}}</view>
+          <view class="numpad-key func" hover-class="numpad-key-hover" bindtap="tapNumClear">清空</view>
+        </view>
+      </view>
+      <button class="btn primary big join-submit" bindtap="tapJoin" disabled="{{joining}}">{{joining ? '进入中…' : '加入房间'}}</button>
+      <view class="home-modal-foot">
+        <button class="btn small" bindtap="closeModal">关闭</button>
+        <button class="btn small" bindtap="tapCreateFromModal">没有房间？去创建</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选玩法 -->
+  <view wx:if="{{modal === 'modes'}}" class="modal-mask" bindtap="closeModal">
+    <view class="modal home-modal mode-modal" catchtap="noop">
+      <view class="mode-modal-head">
+        <view class="modal-title mode-title">选玩法</view>
+        <text class="mode-sub">挑一种玩法，开一桌和家人一起玩</text>
+      </view>
+      <view class="mode-grid">
+        <view class="mode-card" wx:for="{{modes}}" wx:key="key" data-mode="{{item.key}}" bindtap="tapMode" hover-class="mode-card-hover">
+          <view class="mode-card-top">
+            <view class="mode-tiles">
+              <view wx:if="{{item.second}}" class="mode-tile mode-tile-second {{item.secondRed ? 'red' : ''}}">
+                <text class="mode-tile-face">{{item.second}}</text>
+              </view>
+              <view wx:else class="mode-tile mode-tile-back"></view>
+              <view class="mode-tile mode-tile-front {{item.iconRed ? 'red' : ''}}">
+                <text class="mode-tile-face">{{item.icon}}</text>
+              </view>
+            </view>
+            <view class="mode-card-title">
+              <text class="mode-card-name">{{item.name}}</text>
+              <view class="mode-card-tag">
+                <view class="mode-card-tag-dot"></view>
+                <text>{{item.tag}}</text>
+              </view>
+            </view>
+          </view>
+          <text class="mode-card-desc">{{item.desc}}</text>
+          <view class="mode-card-foot">
+            <text class="mode-card-score">累计 <text class="mode-card-num {{item.scoreTone}}">{{item.scoreText}}</text> 分</text>
+            <text class="mode-card-go">开局<text class="mode-card-arrow">›</text></text>
+          </view>
+        </view>
+      </view>
+      <view class="home-modal-foot">
+        <button class="btn small" bindtap="tapTutorial">玩法教程</button>
+        <button class="btn small" bindtap="closeModal">关闭</button>
+      </view>
+    </view>
+  </view>
+
+  <app-dialog
+    visible="{{dialog.visible}}"
+    title="{{dialog.title}}"
+    content="{{dialog.content}}"
+    confirm-text="{{dialog.confirmText}}"
+    cancel-text="{{dialog.cancelText}}"
+    show-cancel="{{dialog.showCancel}}"
+    danger="{{dialog.danger}}"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel" />
+</view>

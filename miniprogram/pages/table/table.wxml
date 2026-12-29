@@ -1,0 +1,425 @@
+<view wx:if="{{view}}" class="table-page theme-{{tableTheme}}">
+  <view class="felt card-{{cardTheme}}" style="transform: translate(-50%, -50%) scale({{stageScale}});">
+    <view class="felt-ring"></view>
+
+    <view class="table-hud">
+      <view class="hud-left">
+        <button class="icon-btn icon-back" bindtap="tapHome" aria-label="返回"></button>
+        <button class="icon-btn icon-settings" bindtap="openSettings" aria-label="设置"></button>
+        <button class="icon-btn icon-book" bindtap="tapTutorial" aria-label="教程"></button>
+        <button class="icon-btn icon-text icon-chat" bindtap="openQuickChat" aria-label="快捷语">语</button>
+        <button wx:if="{{manualLayout && !view.finished}}" class="icon-btn icon-text" bindtap="tapAutoHand">理牌</button>
+      </view>
+      <view class="table-score">
+        <text>{{view.modeName}}·房间{{view.code || '----'}}·第{{view.roundNo || 1}}局</text>
+      </view>
+    </view>
+
+    <view wx:if="{{view.ruleText && connected}}" class="rule-strip">{{view.ruleText}}</view>
+
+    <view wx:if="{{!connected}}" class="net-banner">网络断开，正在重连…</view>
+
+    <!-- 其他玩家 -->
+    <view wx:for="{{view.seats}}" wx:key="seat"
+      class="seat seat-n{{item.seat}} pos-{{item.pos}} {{item.isActive ? 'active' : ''}} {{item.isWinner ? 'winner' : ''}}">
+      <view class="seat-heading">
+        <view class="avatar">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill"></image>
+          <text wx:else>{{item.char}}</text>
+        </view>
+        <text class="seat-name {{item.nameLong ? 'long' : ''}}">{{item.name}}</text>
+        <text wx:if="{{item.managed}}" class="managed-tag">离线托管</text>
+        <text wx:if="{{item.isDealer}}" class="dealer">庄</text>
+        <text wx:if="{{item.huxiText}}" class="seat-score">{{item.huxiText}}</text>
+        <text class="seat-points {{item.scoreTone}} {{item.scorePulse ? 'pulse' : ''}}">{{item.scoreText}}</text>
+        <text wx:if="{{!item.online}}" class="offline-dot"></text>
+      </view>
+      <view wx:if="{{item.callout}}" class="callout {{item.calloutType ? 'has-art' : ''}}">
+        <image wx:if="{{item.calloutType}}" class="callout-art" src="/assets/table/action-{{item.calloutType}}.png" mode="aspectFit"></image>
+        <text wx:if="{{!item.calloutType || item.callout !== item.calloutType}}" class="callout-sub">{{item.callout}}</text>
+      </view>
+      <view wx:if="{{chatBubble && chatBubble.seat === item.seat}}" class="chat-bubble">{{chatBubble.text}}</view>
+      <view class="seat-cards">
+        <view class="groups">
+          <view class="meld" wx:for="{{item.melds}}" wx:for-item="meld" wx:key="key">
+            <text class="card strip {{meldTile.hidden ? 'back' : (meldTile.red ? 'red' : '')}} {{meldTile.offered ? 'offered' : ''}}"
+              wx:for="{{meld.tiles}}" wx:for-item="meldTile" wx:key="key">{{meldTile.face}}</text>
+          </view>
+        </view>
+        <view class="seat-backs" wx:if="{{!view.finished && !opening}}">
+          <text class="back-strip" wx:for="{{item.backs}}" wx:for-item="b" wx:key="*this"></text>
+        </view>
+        <view class="revealed-hand" wx:else>
+          <text class="card strip {{t.red ? 'red' : ''}}" wx:for="{{item.revealedTiles}}" wx:for-item="t" wx:key="*this">{{t.face}}</text>
+        </view>
+        <view class="discarded" wx:if="{{item.discards.length}}">
+          <text class="card discard-card {{t.red ? 'red' : ''}}" wx:for="{{item.discards}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中央牌墩与出牌 -->
+    <view class="center" wx:if="{{!opening}}">
+      <view class="play-area">
+        <view class="deck {{view.center.deckCount > 1 ? 'stacked' : ''}}">
+          <text class="card back deck-tile">◆</text>
+          <text class="deck-count">{{view.center.deckCount}}</text>
+          <text wx:if="{{view.center.arrowAngle !== null}}" class="turn-arrow"
+            style="transform: translate(-50%, -50%) rotate({{view.center.arrowAngle}}deg) translateX({{view.center.arrowDist}}px);"></text>
+        </view>
+        <view class="last-play">
+          <text wx:if="{{view.center.card}}" class="card offer-card {{view.center.card.hidden ? 'back' : (view.center.card.red ? 'red' : '')}}">{{view.center.card.face}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 自己 -->
+    <view class="seat seat-me seat-n{{view.me.seat}} {{view.me.isActive ? 'active' : ''}} {{view.me.isWinner ? 'winner' : ''}}">
+      <view class="seat-heading">
+        <view class="avatar">
+          <image wx:if="{{view.me.avatar}}" src="{{view.me.avatar}}" mode="aspectFill"></image>
+          <text wx:else>{{view.me.char}}</text>
+        </view>
+        <text class="seat-name {{view.me.nameLong ? 'long' : ''}}">{{view.me.name}}</text>
+        <text wx:if="{{view.me.isDealer}}" class="dealer">庄</text>
+        <text wx:if="{{view.me.huxiText}}" class="seat-score">{{view.me.huxiText}}</text>
+        <text class="seat-points seat-points-me {{view.me.scoreTone}} {{view.me.scorePulse ? 'pulse' : ''}}">{{view.me.scoreText}}</text>
+      </view>
+      <view wx:if="{{view.me.callout}}" class="callout me-callout {{view.me.calloutType ? 'has-art' : ''}}">
+        <image wx:if="{{view.me.calloutType}}" class="callout-art" src="/assets/table/action-{{view.me.calloutType}}.png" mode="aspectFit"></image>
+        <text wx:if="{{!view.me.calloutType || view.me.callout === '臭偎'}}" class="callout-sub">{{view.me.callout}}</text>
+      </view>
+      <view wx:if="{{chatBubble && chatBubble.seat === view.me.seat}}" class="chat-bubble me-chat-bubble">{{chatBubble.text}}</view>
+
+      <view class="seat-cards me-cards">
+        <view class="groups">
+          <view class="meld" wx:for="{{view.me.melds}}" wx:for-item="meld" wx:key="*this">
+            <text class="card strip {{meldTile.hidden ? 'back' : (meldTile.red ? 'red' : '')}} {{meldTile.offered ? 'offered' : ''}}"
+              wx:for="{{meld.tiles}}" wx:for-item="meldTile" wx:key="*this">{{meldTile.face}}</text>
+          </view>
+        </view>
+        <view class="seat-backs" wx:if="{{!view.finished && !opening}}">
+          <text class="back-strip" wx:for="{{view.me.backs}}" wx:for-item="b" wx:key="*this"></text>
+        </view>
+        <view class="revealed-hand" wx:else>
+          <text class="card strip {{t.red ? 'red' : ''}}" wx:for="{{view.me.revealedTiles}}" wx:for-item="t" wx:key="*this">{{t.face}}</text>
+        </view>
+      </view>
+
+      <view class="own-discards" wx:if="{{view.me.discards.length}}">
+        <text class="card discard-card {{t.red ? 'red' : ''}}" wx:for="{{view.me.discards}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+      </view>
+
+      <view class="hand-actions" wx:if="{{!view.finished && !opening}}">
+        <text wx:if="{{view.controls.waitingText}}" class="waiting">{{view.controls.waitingText}}</text>
+        <block wx:if="{{view.controls.myTurn}}">
+          <button wx:for="{{view.controls.buttons}}" wx:key="index"
+            class="action-btn {{item.kind}}"
+            data-index="{{item.index}}" data-type="{{item.type}}" bindtap="tapAction">{{item.label}}</button>
+          <button wx:if="{{view.controls.canDiscard}}" class="action-btn primary {{view.controls.confirmDiscard ? 'ready' : ''}}"
+            disabled="{{!view.controls.confirmDiscard}}" bindtap="tapDiscard">出牌</button>
+        </block>
+      </view>
+
+      <view class="hand {{opening && opening.stage === 'sort' ? 'dealing-hand' : ''}}" wx:if="{{!view.finished && (!opening || opening.stage === 'sort')}}">
+        <view class="hand-stack {{stack.tiles.length >= 4 ? 'four' : ''}}" wx:for="{{view.me.handStacks}}" wx:for-item="stack" wx:key="index">
+          <text wx:for="{{stack.tiles}}" wx:for-item="tile" wx:key="id"
+            class="card hand-card {{tile.red ? 'red' : ''}} {{tile.selected ? 'selected' : ''}} {{tile.hinted ? 'hinted' : ''}}"
+            data-id="{{tile.id}}" data-card="{{tile.card}}" data-col="{{stack.index}}" data-idx="{{tile.index}}"
+            bindtouchstart="onHandTouchStart" catchtouchmove="onHandTouchMove" bindtouchend="onHandTouchEnd" bindtouchcancel="onHandTouchEnd">{{tile.face}}</text>
+          <text class="group-score {{stack.score === 0 ? 'zero' : ''}}">{{stack.score}}</text>
+        </view>
+      </view>
+
+      <view class="review-deck" wx:if="{{view.center.reviewDeck.length}}">
+        <text class="review-title">剩余牌墩</text>
+        <view class="review-tiles">
+          <text class="tile tiny {{t.red ? 'red' : ''}}" wx:for="{{view.center.reviewDeck}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 开局动画：直接叠在真实牌桌上 -->
+    <view wx:if="{{opening}}" class="opening-layer">
+      <view class="open-head">
+        <text class="open-mode">{{opening.modeName}}</text>
+        <text class="open-stage">{{opening.stageLabel}}</text>
+      </view>
+
+      <view wx:if="{{opening.stage === 'shuffle' || opening.stage === 'deal'}}" class="open-deck open-deck-table">
+        <text class="tile back open-deck-card {{item}}" wx:for="{{opening.deckStack}}" wx:for-index="deckIndex" wx:key="*this" style="animation-delay: {{deckIndex * 90}}ms">◆</text>
+      </view>
+
+      <view wx:if="{{opening.stage === 'deal'}}" class="open-fly-stage-table">
+        <text class="tile back small open-fly-table pos-{{item.pos}}" wx:for="{{opening.flyCards}}" wx:key="key" style="animation-delay: {{item.delay}}ms">◆</text>
+      </view>
+
+      <block wx:if="{{opening.stage !== 'shuffle'}}">
+        <view class="open-seat-backs pos-{{item.pos}}" wx:for="{{opening.opponents}}" wx:key="seat" style="animation-delay: {{item.backsDelay}}ms;">
+          <text class="back-dot" wx:for="{{item.backs}}" wx:for-item="b" wx:key="*this"></text>
+        </view>
+      </block>
+
+      <view wx:if="{{opening.stage === 'deal' || opening.stage === 'reveal'}}" class="open-my-backs-table" style="animation-delay: {{opening.me.backsDelay}}ms;">
+        <text class="back-dot" wx:for="{{opening.me.backs}}" wx:for-item="b" wx:key="*this"></text>
+      </view>
+
+      <view wx:if="{{opening.stage === 'reveal'}}" class="open-reveal-table">
+        <text class="open-reveal-label">庄家亮张</text>
+        <text wx:if="{{opening.openingCard}}" class="tile open-reveal-tile flip-in {{opening.openingCard.red ? 'red' : ''}}">{{opening.openingCard.face}}</text>
+      </view>
+
+      <button class="btn open-skip-table" bindtap="skipOpening">跳过动画</button>
+    </view>
+  </view>
+
+  <view wx:if="{{dragGuide}}" class="drag-guide" style="left: {{dragGuide.left}}px; top: {{dragGuide.top}}px; width: {{dragGuide.width}}px;">
+    <view class="drag-guide-cell" style="height: {{dragGuide.cancelHeight}}px;">取消</view>
+    <view class="drag-guide-cell new" style="height: {{dragGuide.newHeight}}px;">松手新增一列</view>
+  </view>
+
+  <view wx:if="{{discardZone}}" class="discard-zone {{discardZone.active ? 'active' : ''}}" style="left: {{discardZone.left}}px; top: {{discardZone.top}}px; width: {{discardZone.width}}px; height: {{discardZone.height}}px;">
+    <text class="discard-zone-icon">↑</text>
+    <text class="discard-zone-text">{{discardZone.active ? '松手出牌' : '拖到这里出牌'}}</text>
+  </view>
+
+  <view wx:if="{{dragGhost}}" class="drag-ghost tile {{dragGhost.red ? 'red' : ''}}" style="left: {{dragGhost.x}}px; top: {{dragGhost.y}}px;">{{dragGhost.face}}</view>
+
+  <view wx:if="{{flyGhost}}" class="fly-card" style="left: {{flyGhost.x}}px; top: {{flyGhost.y}}px; transform: {{flyGhost.transform}};">
+    <text class="tile fly-card-tile {{flyGhost.red ? 'red' : ''}}">{{flyGhost.face}}</text>
+  </view>
+
+  <!-- 吃法选择 -->
+  <view class="modal-mask" wx:if="{{eatOpen}}" bindtap="closeEat">
+    <view class="modal eat-modal" catchtap="noop">
+      <view class="modal-title">选择吃法</view>
+      <view class="eat-choices">
+        <button class="eat-choice" wx:for="{{eatChoices}}" wx:key="key" data-index="{{item.index}}" bindtap="tapEatChoice">
+          <view class="eat-rows">
+            <view class="eat-row" wx:for="{{item.rows}}" wx:for-item="row" wx:key="key">
+              <view class="eat-group" wx:for="{{row.groups}}" wx:for-item="group" wx:key="key">
+                <text class="tile small {{t.red ? 'red' : ''}} {{t.source ? 'source' : ''}}" wx:for="{{group.tiles}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+              </view>
+            </view>
+          </view>
+          <text class="eat-label">{{item.label}}</text>
+        </button>
+      </view>
+      <button class="btn" bindtap="closeEat">取消</button>
+    </view>
+  </view>
+
+  <!-- 结算 -->
+  <view class="modal-mask" wx:if="{{view.settlement && !review}}">
+    <view class="modal settlement {{view.settlement.isHuang ? 'is-huang' : ''}}">
+      <view class="settle-banner" wx:if="{{view.settlement.winner}}">
+        <view class="settle-ribbon"><text class="ribbon-star">★</text> 大赢家</view>
+        <view class="settle-winner">
+          <view class="avatar winner-avatar">
+            <image wx:if="{{view.settlement.winner.avatar}}" src="{{view.settlement.winner.avatar}}" mode="aspectFill"></image>
+            <text wx:else>{{view.settlement.winner.char}}</text>
+          </view>
+          <view class="settle-winner-info">
+            <view class="settle-winner-name">{{view.settlement.winner.name}}<text wx:if="{{view.settlement.winner.isMe}}" class="settle-me-tag">我</text></view>
+            <view class="settle-winner-sub">胡牌</view>
+          </view>
+          <view class="settle-stats" wx:if="{{view.settlement.stats.length}}">
+            <view class="settle-stat" wx:for="{{view.settlement.stats}}" wx:key="label">
+              <text class="settle-stat-num">{{item.value}}</text>
+              <text class="settle-stat-label">{{item.label}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="settle-banner huang" wx:else>
+        <view class="settle-huang-title">黄庄</view>
+        <view class="settle-huang-note">{{view.settlement.note}}</view>
+      </view>
+
+      <view class="settle-tags" wx:if="{{view.settlement.tags.length}}">
+        <text class="settle-tag" wx:for="{{view.settlement.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+
+      <view class="settle-groups" wx:if="{{view.settlement.groups.length || view.settlement.loose.length}}">
+        <view class="meld" wx:for="{{view.settlement.groups}}" wx:for-item="meld" wx:key="key">
+          <text class="tile small {{t.hidden ? 'back' : (t.red ? 'red' : '')}} {{t.offered ? 'offered' : ''}}" wx:for="{{meld.tiles}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+        </view>
+        <text class="tile small {{t.red ? 'red' : ''}}" wx:for="{{view.settlement.loose}}" wx:for-item="t" wx:key="key">{{t.face}}</text>
+      </view>
+
+      <view class="deltas">
+        <view class="delta-row {{item.isMe ? 'me' : ''}} {{item.isWinner ? 'winner' : ''}} {{item.zero ? 'zero' : ''}}" wx:for="{{view.settlement.deltas}}" wx:for-index="deltaIndex" wx:key="seat" style="animation-delay: {{deltaIndex * 70}}ms">
+          <view class="avatar small">
+            <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill"></image>
+            <text wx:else>{{item.char}}</text>
+          </view>
+          <view class="delta-info">
+            <view class="delta-name-line">
+              <text class="delta-name">{{item.name}}</text>
+              <text wx:if="{{item.isMe}}" class="delta-tag me">我</text>
+              <text wx:if="{{item.isWinner}}" class="delta-tag win">胡</text>
+              <text wx:if="{{item.isDiscarder}}" class="delta-tag pao">放炮</text>
+            </view>
+          </view>
+          <text class="delta-value {{item.win ? 'win' : ''}} {{item.loss ? 'loss' : ''}} {{item.zero ? 'zero' : ''}}">{{item.text}}</text>
+        </view>
+      </view>
+
+      <view class="settle-foot">
+        <view class="settle-score">我的累计积分 <text class="settle-score-num">{{view.score}}</text></view>
+        <view class="settle-my {{view.settlement.myDelta > 0 ? 'win' : (view.settlement.myDelta < 0 ? 'loss' : '')}}">{{view.settlement.myResultText}}</view>
+      </view>
+
+      <view class="settle-kick" wx:if="{{view.settlement.kickable.length}}">
+        <text class="sub">还没准备的家人可以换成电脑：</text>
+        <view class="kick-row">
+          <button class="btn small" wx:for="{{view.settlement.kickable}}" wx:key="seat" data-seat="{{item.seat}}" bindtap="tapKick">{{item.name}} 换电脑</button>
+        </view>
+      </view>
+
+      <view class="settle-actions">
+        <button class="btn primary settle-again" bindtap="tapAgain" disabled="{{view.settlement.myReady}}">{{view.settlement.againLabel}}</button>
+        <view class="settle-row">
+          <button class="btn" bindtap="openRoomSummary">本房总榜</button>
+          <button class="btn" bindtap="tapReview">查看牌局</button>
+          <button class="btn" bindtap="tapHome">返回首页</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="review-bar" wx:if="{{review}}">
+    <button class="btn primary" bindtap="tapReview">返回结算</button>
+  </view>
+
+  <!-- 返回首页确认 -->
+  <view class="modal-mask leave-mask" wx:if="{{leaveConfirm}}" bindtap="closeLeaveConfirm">
+    <view class="modal leave-modal" catchtap="noop">
+      <view class="modal-title">{{leaveConfirm.title}}</view>
+      <view class="leave-note">{{leaveConfirm.content}}</view>
+      <view class="leave-actions">
+        <button class="btn leave-cancel" bindtap="closeLeaveConfirm">取消</button>
+        <button class="btn primary" bindtap="confirmLeave">返回首页</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设置 -->
+  <view class="modal-mask" wx:if="{{pauseOpen}}" bindtap="closeSettings">
+    <view class="modal settings-modal" catchtap="noop">
+      <view class="modal-title">设置</view>
+      <view class="setting-block {{soundOn ? '' : 'off'}}" bindtap="toggleSound">
+        <view class="setting-head">
+          <view class="setting-icon">♪</view>
+          <view class="setting-meta">
+            <text class="setting-name">游戏音效</text>
+            <text class="setting-desc">摸牌出牌、吃碰胡的衡阳方言报牌和按钮音效</text>
+          </view>
+          <view class="switch {{soundOn ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view class="setting-volume" catchtap="noop">
+          <text class="setting-volume-label">音量</text>
+          <slider class="setting-slider" min="0" max="100" step="5" value="{{soundVolume}}" activeColor="#f0cf8d" backgroundColor="rgba(255,255,255,0.14)" block-size="18" block-color="#ffe4a6" bindchange="onVolumeChange"></slider>
+          <text class="setting-volume-value">{{soundVolume}}%</text>
+        </view>
+      </view>
+      <view class="setting-block {{musicOn ? '' : 'off'}}" bindtap="toggleMusic">
+        <view class="setting-head">
+          <view class="setting-icon">♫</view>
+          <view class="setting-meta">
+            <text class="setting-name">背景音乐</text>
+            <text class="setting-desc">4 首背景音乐随机轮播，由服务器提供</text>
+          </view>
+          <view class="switch {{musicOn ? 'on' : ''}}"><view class="switch-knob"></view></view>
+        </view>
+        <view class="setting-volume" catchtap="noop">
+          <text class="setting-volume-label">音乐音量</text>
+          <slider class="setting-slider" min="0" max="100" step="5" value="{{musicVolume}}" activeColor="#f0cf8d" backgroundColor="rgba(255,255,255,0.14)" block-size="18" block-color="#ffe4a6" bindchange="onMusicVolumeChange"></slider>
+          <text class="setting-volume-value">{{musicVolume}}%</text>
+        </view>
+      </view>
+      <view class="theme-row">
+        <text class="theme-title">桌布风格</text>
+        <view class="theme-list">
+          <view class="theme-option {{tableTheme === item.key ? 'active' : ''}}"
+            wx:for="{{tableThemes}}" wx:key="key" data-theme="{{item.key}}" bindtap="pickTheme" hover-class="theme-option-hover">
+            <view class="theme-swatch swatch-{{item.key}}"></view>
+            <text class="theme-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="theme-row">
+        <text class="theme-title">字牌风格</text>
+        <view class="theme-list">
+          <view class="theme-option {{cardTheme === item.key ? 'active' : ''}}"
+            wx:for="{{cardThemes}}" wx:key="key" data-theme="{{item.key}}" bindtap="pickCardTheme" hover-class="theme-option-hover">
+            <view class="card-swatch card-swatch-{{item.key}}">七</view>
+            <text class="theme-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+      <button class="btn primary" bindtap="closeSettings">完成</button>
+    </view>
+  </view>
+
+  <!-- 快捷语 -->
+  <view class="modal-mask chat-mask" wx:if="{{chatOpen}}" bindtap="closeQuickChat">
+    <view class="modal chat-panel" catchtap="noop">
+      <view class="modal-title">快捷语</view>
+      <view class="chat-grid">
+        <button class="chat-choice" wx:for="{{quickChats}}" wx:key="*this" data-text="{{item}}" bindtap="sendQuickChat">{{item}}</button>
+      </view>
+      <button class="btn small chat-cancel" bindtap="closeQuickChat">取消</button>
+    </view>
+  </view>
+
+  <!-- 本房总榜 -->
+  <view class="modal-mask summary-mask" wx:if="{{roomSummaryOpen}}" bindtap="closeRoomSummary">
+    <view class="modal summary-modal" catchtap="noop">
+      <view class="modal-title">本房总榜</view>
+      <view class="summary-sub">{{roomSummary.modeName}} · 房间 {{roomSummary.code || '----'}} · 共 {{roomSummary.rounds}} 局</view>
+      <view wx:if="{{roomSummary.rows.length}}" class="summary-table">
+        <view class="summary-row summary-head">
+          <text class="sum-rank">排名</text>
+          <text class="sum-name">玩家</text>
+          <text class="sum-meta">胡牌 / 胜局</text>
+          <text class="sum-total">累计分</text>
+        </view>
+        <view class="summary-row {{item.isMe ? 'me' : ''}} {{item.medal}}" wx:for="{{roomSummary.rows}}" wx:key="index">
+          <view class="sum-rank">
+            <text class="summary-medal {{item.medal}}">{{item.rank}}</text>
+          </view>
+          <view class="sum-name">
+            <text class="sum-pname">{{item.name}}{{item.isMe ? '（我）' : ''}}</text>
+            <text wx:if="{{item.isAI}}" class="sum-ai">电脑</text>
+          </view>
+          <view class="sum-meta">
+            <text>胡 {{item.huCount}}</text>
+            <text>赢 {{item.wins}}</text>
+          </view>
+          <text class="sum-total {{item.tone}}">{{item.totalText}}</text>
+        </view>
+      </view>
+      <view wx:else class="summary-empty">本房还没有打完的对局</view>
+      <view wx:if="{{roomSummary.winner}}" class="summary-best">
+        <text class="summary-best-label">本房大赢家</text>
+        <text class="summary-best-name">{{roomSummary.winner.name}}</text>
+        <text class="summary-best-score {{roomSummary.winner.tone}}">{{roomSummary.winner.totalText}} 分</text>
+      </view>
+      <button class="btn primary summary-close" bindtap="closeRoomSummary">知道了</button>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="empty loading">正在进入牌桌…</view>
+
+<app-dialog
+  visible="{{dialog.visible}}"
+  title="{{dialog.title}}"
+  content="{{dialog.content}}"
+  confirm-text="{{dialog.confirmText}}"
+  cancel-text="{{dialog.cancelText}}"
+  show-cancel="{{dialog.showCancel}}"
+  danger="{{dialog.danger}}"
+  bind:confirm="onDialogConfirm"
+  bind:cancel="onDialogCancel" />

@@ -1,0 +1,14 @@
+{
+  "name": "hengyang-paohuzi-mp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-shared.mjs",
+    "test": "node scripts/sync-shared.mjs && node --test",
+    "check": "node scripts/check.mjs",
+    "start": "node server/src/index.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

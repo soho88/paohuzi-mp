@@ -1,0 +1,49 @@
+<view class="page profile">
+  <view class="profile-left">
+    <view class="card-panel edit-card">
+      <view class="avatar big">
+        <image wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill"></image>
+        <text wx:else>{{char}}</text>
+      </view>
+      <view class="grow edit-info">
+        <view class="name-row">
+          <input class="name-input" type="nickname" maxlength="12" placeholder="输入昵称" placeholder-class="input-placeholder" value="{{nickname}}" bindinput="onNicknameInput" />
+          <button class="btn small primary" bindtap="tapSaveName">保存</button>
+        </view>
+        <view class="sub">家人看到的昵称和头像</view>
+      </view>
+    </view>
+
+    <view class="section-label">选择头像</view>
+    <view class="card-panel avatar-panel">
+      <button class="avatar-option {{item.selected ? 'selected' : ''}}" wx:for="{{avatarOptions}}" wx:key="path" data-path="{{item.path}}" bindtap="tapAvatar">
+        <image wx:if="{{item.path}}" src="{{item.path}}" mode="aspectFill"></image>
+        <text wx:else class="default-avatar">{{char}}</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="profile-right">
+    <view class="section-label">各玩法累计积分</view>
+    <view class="card-panel score-panel">
+      <view class="score-row" wx:for="{{scores}}" wx:key="mode">
+        <view class="grow">
+          <view class="score-mode">{{item.name}}</view>
+        </view>
+        <text class="score-value">{{item.score}} 分</text>
+        <button class="btn small" data-mode="{{item.mode}}" bindtap="tapReset">清零</button>
+      </view>
+    </view>
+  </view>
+
+  <app-dialog
+    visible="{{dialog.visible}}"
+    title="{{dialog.title}}"
+    content="{{dialog.content}}"
+    confirm-text="{{dialog.confirmText}}"
+    cancel-text="{{dialog.cancelText}}"
+    show-cancel="{{dialog.showCancel}}"
+    danger="{{dialog.danger}}"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel" />
+</view>

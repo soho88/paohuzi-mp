@@ -1,0 +1,368 @@
+.setup {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.setup-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+}
+
+.setup-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 14px 16px;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(255, 220, 140, 0.18), transparent 55%),
+    linear-gradient(180deg, rgba(28, 84, 68, 0.94) 0%, rgba(10, 45, 36, 0.94) 100%);
+  border-color: rgba(240, 210, 150, 0.42);
+}
+
+.head-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #ffe4a6, #c58a3b);
+}
+
+.head-panel .title {
+  font-size: 26px;
+  margin-bottom: 2px;
+}
+
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(240, 210, 150, 0.3);
+}
+
+.score-num {
+  font-family: "DIN Alternate", "Arial", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffd983;
+  line-height: 1.1;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.score-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.tip {
+  font-size: 12px;
+  color: #c6dccf;
+  line-height: 1.65;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(8, 34, 28, 0.42);
+  border: 1px dashed rgba(232, 200, 140, 0.22);
+}
+
+.options {
+  flex: 1.15;
+  min-width: 0;
+  padding: 10px 16px;
+  overflow-y: auto;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.section-label::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffe4a6, #c58a3b);
+}
+
+.option-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff1d2;
+  letter-spacing: 0.5px;
+}
+
+.seat-picker {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.seat-btn {
+  flex: 1;
+  height: 38px;
+  line-height: 36px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  box-sizing: border-box;
+}
+
+.seat-btn.active {
+  color: #3e2409;
+  background: linear-gradient(180deg, #ffe4a6 0%, #e8b965 55%, #cd9440 100%);
+  border-color: #ffefc6;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #875a22, inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actions .btn {
+  min-width: 190px;
+  min-height: 42px;
+}
+
+/* ---------- 创建房间卡片化 ---------- */
+.head-mode-icon {
+  flex: none;
+  width: 44px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 28% 12%, rgba(255, 255, 255, 0.95), transparent 50%),
+    linear-gradient(180deg, #fffdf6 0%, #f9f1de 52%, #eeddbd 100%);
+  border: 1.5px solid #b38049;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 252, 242, 0.9),
+    0 2px 0 #a57e4a,
+    0 4px 7px rgba(0, 0, 0, 0.28);
+  color: #22201d;
+  font-family: "KaiTi", "STKaiti", "Songti SC", serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.head-mode-icon.red {
+  color: #b82a1e;
+}
+
+.head-mode-icon.double {
+  font-size: 21px;
+  letter-spacing: -2px;
+}
+
+.mode-feature {
+  display: flex;
+  gap: 8px;
+}
+
+.feature-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: rgba(8, 34, 28, 0.38);
+  border: 1px solid rgba(232, 200, 140, 0.18);
+}
+
+.feature-num {
+  font-family: "DIN Alternate", "Arial", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffd983;
+  line-height: 1.15;
+}
+
+.feature-label {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.options .rule-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  background: rgba(7, 31, 25, 0.42);
+  border: 1px solid rgba(232, 200, 140, 0.16);
+  border-bottom: 1px solid rgba(232, 200, 140, 0.16);
+  box-sizing: border-box;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.options .rule-card:last-child {
+  margin-bottom: 0;
+}
+
+.options .rule-card.open {
+  background:
+    radial-gradient(circle at 95% 0%, rgba(255, 220, 140, 0.12), transparent 55%),
+    rgba(18, 62, 50, 0.55);
+  border-color: rgba(240, 210, 150, 0.38);
+}
+
+.rule-icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(232, 200, 140, 0.18);
+  box-sizing: border-box;
+}
+
+.rule-tile {
+  width: 12px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f2e4c6 100%);
+  border: 1px solid #b38049;
+  color: #22201d;
+  font-family: "PZH-Kai", "KaiTi", "STKaiti", serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.rule-tile.red {
+  color: #b82a1e;
+}
+
+.rule-glyph {
+  font-family: "KaiTi", "STKaiti", "Songti SC", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffe4a6;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.rule-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rule-badge {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.rule-badge.off {
+  color: #d3e2da;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.rule-badge.on {
+  color: #4a2a0f;
+  background: linear-gradient(180deg, #ffe6a3 0%, #dfb364 100%);
+  border: 1px solid #ffefc6;
+}
+
+.options .rule-card .sub {
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.rules-note {
+  margin-top: 7px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(255, 220, 140, 0.08);
+  border: 1px dashed rgba(232, 200, 140, 0.26);
+  color: #d7e6dd;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mahjong-head {
+  justify-content: flex-start;
+}
+
+.seat-picker {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.seat-btn {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  height: 50px;
+  line-height: 1;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.seat-btn-num {
+  font-family: "DIN Alternate", "Arial", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.seat-btn-label {
+  font-size: 12px;
+}

@@ -1,0 +1,109 @@
+<view class="page lobby">
+  <view wx:if="{{!connected}}" class="reconnect">连接已断开，正在重新连接…</view>
+
+  <view class="lobby-body">
+    <view class="lobby-left">
+      <view class="room-head card-panel">
+        <view class="room-mode">{{modeName}} · {{filled}}/{{capacity}} 人</view>
+        <view class="code-row">
+          <view class="code-box">
+            <text class="code-label">房间号</text>
+            <text class="code-value">{{code}}</text>
+          </view>
+          <button class="btn small" bindtap="tapCopy">复制</button>
+        </view>
+        <view class="head-actions">
+          <button class="btn primary grow" open-type="share">邀请家人</button>
+        </view>
+        <view class="sub share-tip">把房间号发给家人，或用微信邀请；家人点开邀请就能直接进房间。</view>
+      </view>
+
+      <view class="card-panel options">
+        <block wx:if="{{mode !== 'mahjong'}}">
+          <view class="menu-row" data-field="oneFiveTen" bindtap="toggleSetting">
+            <text>一五十</text>
+            <view class="switch {{settings.oneFiveTen ? 'on' : ''}}"><view class="switch-knob"></view></view>
+          </view>
+          <view class="menu-row" data-field="discardHu" bindtap="toggleSetting">
+            <text>放炮胡</text>
+            <view class="switch {{settings.discardHu ? 'on' : ''}}"><view class="switch-knob"></view></view>
+          </view>
+          <view class="menu-row" data-field="openMelds" bindtap="toggleSetting">
+            <text>{{settings.openMelds ? '明提明偎' : '暗提暗偎'}}</text>
+            <view class="switch {{settings.openMelds ? 'on' : ''}}"><view class="switch-knob"></view></view>
+          </view>
+          <view wx:if="{{mode === 'six'}}" class="menu-row" data-field="sixNames" bindtap="toggleSetting">
+            <text>名堂</text>
+            <view class="switch {{settings.sixNames ? 'on' : ''}}"><view class="switch-knob"></view></view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="menu-row">
+            <text>桌上人数</text>
+            <view class="seat-options">
+              <button wx:for="{{seatOptions}}" wx:key="*this" class="mini-seat {{settings.mahjongSeats === item ? 'active' : ''}}" data-seats="{{item}}" bindtap="pickSeats">{{item}}人</button>
+            </view>
+          </view>
+        </block>
+        <view wx:if="{{!isOwner}}" class="sub owner-tip">玩法由房主设置</view>
+      </view>
+    </view>
+
+    <view class="lobby-right">
+      <view class="section-label">桌上的人</view>
+      <view class="seat-grid">
+        <view class="seat-card card-panel {{item.isMe ? 'me' : ''}}" wx:for="{{seats}}" wx:key="seat">
+          <view class="avatar small">
+            <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill"></image>
+            <text wx:else>{{item.char}}</text>
+          </view>
+          <view class="seat-info">
+            <view class="seat-name">{{item.name}}</view>
+            <view class="seat-tags">
+              <text wx:if="{{item.isMe}}" class="tag green">我</text>
+              <text wx:if="{{item.isOwner}}" class="tag">房主</text>
+              <text wx:if="{{item.isAI}}" class="tag">电脑</text>
+              <text wx:elif="{{!item.online}}" class="tag warn">离线</text>
+              <text wx:elif="{{item.ready}}" class="tag green">已准备</text>
+              <text wx:else class="tag warn">未准备</text>
+            </view>
+          </view>
+          <button wx:if="{{isOwner && !item.isMe && !item.isAI}}" class="kick-btn" data-seat="{{item.seat}}" bindtap="tapKick">移出</button>
+        </view>
+        <view class="seat-card card-panel empty-seat" wx:if="{{filled < capacity}}">
+          <view class="empty-plus">+</view>
+          <view class="seat-info">
+            <view class="seat-name">等待家人加入</view>
+            <view class="sub">开局后空位由电脑补位</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="lobby-actions">
+        <block wx:if="{{isOwner}}">
+          <button class="btn primary grow" bindtap="tapStart" disabled="{{!canStart}}">开始游戏</button>
+        </block>
+        <block wx:else>
+          <button class="btn grow {{myReady ? '' : 'primary'}}" bindtap="toggleReady">{{myReady ? '取消准备' : '准备'}}</button>
+        </block>
+        <button class="btn danger" bindtap="tapLeave">离开房间</button>
+        <button wx:if="{{isOwner}}" class="btn danger" bindtap="tapDissolve">解散房间</button>
+      </view>
+      <view class="start-tip">
+        <block wx:if="{{isOwner}}">{{canStart ? (filled < capacity ? '空位会自动由电脑牌友补位' : '家人都准备好了，可以开局') : '等所有家人都点「准备」后开局'}}</block>
+        <block wx:else>{{myReady ? '已准备，等房主开始游戏' : '点准备后房主才能开局'}}</block>
+      </view>
+    </view>
+  </view>
+
+  <app-dialog
+    visible="{{dialog.visible}}"
+    title="{{dialog.title}}"
+    content="{{dialog.content}}"
+    confirm-text="{{dialog.confirmText}}"
+    cancel-text="{{dialog.cancelText}}"
+    show-cancel="{{dialog.showCancel}}"
+    danger="{{dialog.danger}}"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel" />
+</view>

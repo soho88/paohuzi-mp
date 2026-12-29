@@ -1,0 +1,9 @@
+{
+  "pageOrientation": "landscape",
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "navigationBarTitleText": "衡阳跑胡子",
+  "usingComponents": {
+    "app-dialog": "/components/app-dialog/app-dialog"
+  }
+}

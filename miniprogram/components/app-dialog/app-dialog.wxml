@@ -1,0 +1,10 @@
+<view wx:if="{{visible}}" class="dlg-mask" bindtap="onMask">
+  <view class="dlg-box" catchtap="noop">
+    <view class="dlg-title">{{title}}</view>
+    <view class="dlg-note">{{content}}</view>
+    <view class="dlg-actions">
+      <button wx:if="{{showCancel}}" class="dlg-btn dlg-cancel" hover-class="dlg-btn-hover" bindtap="onCancel">{{cancelText}}</button>
+      <button class="dlg-btn {{danger ? 'danger' : 'primary'}}" hover-class="dlg-btn-hover" bindtap="onConfirm">{{confirmText}}</button>
+    </view>
+  </view>
+</view>

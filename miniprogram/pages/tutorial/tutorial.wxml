@@ -1,0 +1,47 @@
+<view class="page tutorial">
+  <view class="tut-side">
+    <view class="mode-tabs">
+      <button wx:for="{{modes}}" wx:key="key" class="mode-tab {{mode === item.key ? 'active' : ''}}" data-mode="{{item.key}}" bindtap="pickMode">{{item.name}}</button>
+    </view>
+    <view class="tab-col">
+      <button wx:for="{{tabs}}" wx:key="key" class="tab-btn {{tab === item.key ? 'active' : ''}}" data-tab="{{item.key}}" bindtap="pickTab">{{item.label}}</button>
+    </view>
+  </view>
+
+  <view class="tut-content">
+    <view class="tut-page-head">
+      <view class="tut-page-tag">{{tabLabel}}</view>
+      <text class="tut-page-count">第 {{page + 1}} / {{pageCount}} 页</text>
+    </view>
+
+    <scroll-view scroll-y class="tut-scroll">
+      <view class="blocks">
+        <block wx:for="{{blocks}}" wx:key="key">
+          <view wx:if="{{item.type === 'text'}}" class="tut-text">{{item.text}}</view>
+
+          <view wx:elif="{{item.type === 'list'}}" class="tut-list">
+            <view class="tut-list-item" wx:for="{{item.items}}" wx:for-item="line" wx:key="key">· {{line.text}}</view>
+          </view>
+
+          <view wx:elif="{{item.type === 'table'}}" class="tut-table">
+            <view class="tut-caption">{{item.caption}}</view>
+            <view class="tut-tr tut-th">
+              <text class="tut-td" wx:for="{{item.head}}" wx:for-item="cell" wx:key="key">{{cell.text}}</text>
+            </view>
+            <view class="tut-tr" wx:for="{{item.rows}}" wx:for-item="row" wx:key="key">
+              <text class="tut-td" wx:for="{{row.cells}}" wx:for-item="cell" wx:key="key">{{cell.text}}</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+
+    <view class="tut-pager">
+      <button class="tut-nav-btn" bindtap="prevPage" disabled="{{page === 0}}">‹ 上一页</button>
+      <view class="tut-dots">
+        <view wx:for="{{pageDots}}" wx:key="key" class="tut-dot {{item.active ? 'active' : ''}}" data-index="{{item.index}}" bindtap="goPage"></view>
+      </view>
+      <button class="tut-nav-btn primary" bindtap="nextPage">{{page === pageCount - 1 ? '完成' : '下一页 ›'}}</button>
+    </view>
+  </view>
+</view>
